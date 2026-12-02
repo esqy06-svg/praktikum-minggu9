@@ -1,5 +1,3 @@
-# trigger
-
 name: CI
 
 on:
@@ -24,6 +22,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Beri izin eksekusi ci.sh
+        run: chmod +x ci.sh
+
       - name: Lint dan unit test
         run: ./ci.sh lint test
 
@@ -34,6 +35,9 @@ jobs:
     steps:
       - name: Checkout kode
         uses: actions/checkout@v7
+
+      - name: Beri izin eksekusi ci.sh
+        run: chmod +x ci.sh
 
       - name: Build image dan smoke test
         run: ./ci.sh build smoke
