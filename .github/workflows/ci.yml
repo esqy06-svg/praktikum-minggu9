@@ -26,7 +26,7 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - name: Checkout kodegit commit -am "ci: test pada Python 3.11 dan 3.12 dengan cache pip"
+      - name: Checkout kode
         uses: actions/checkout@v7
 
       - name: Siapkan Python 3.11
