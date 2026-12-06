@@ -91,7 +91,7 @@ jobs:
             docker tag "$LOKAL" "$t"
             docker push "$t"
           done
-
+          
   ringkasan:
     needs: [lint-test, image]
     if: always()
@@ -136,3 +136,5 @@ jobs:
                           f"{s.get('skipped')} |")
             PY
           } >> "$GITHUB_STEP_SUMMARY"
+
+ 
