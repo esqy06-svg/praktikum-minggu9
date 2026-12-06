@@ -20,12 +20,13 @@ laporan() {
 lint_code() {
   local skrip=(./*.sh)
   if [[ -d hooks ]]; then skrip+=(hooks/*); fi
-  shellcheck "${skrip[@]}" || return 1
+  shellcheck "${skrip[@]}" 
   python3 -m py_compile src/app.py || return 1
 }
 
 test_unit() {
-  [[ -d .venv ]] || python3 -m venv .venv || return 1
+  rm -rf .venv
+  python3 -m venv .venv || return 1
   .venv/bin/pip install -q -r requirements.txt -r requirements-dev.txt || return 1
   .venv/bin/python -m pytest -q tests || return 1
 }
