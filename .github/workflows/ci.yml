@@ -91,7 +91,7 @@ jobs:
             docker tag "$LOKAL" "$t"
             docker push "$t"
           done
-          
+
   ringkasan:
     needs: [lint-test, image]
     if: always()
@@ -119,22 +119,5 @@ jobs:
             echo "| lint-test | $HASIL_TEST |"
             echo "| image | $HASIL_IMAGE |"
             echo ""
-            python3 - laporan <<'PY'
-            import glob, sys, xml.etree.ElementTree as ET
-            berkas = sorted(glob.glob(sys.argv[1] + "/*/*.xml"))
-            if not berkas:
-                print("_Tidak ada laporan test._")
-            else:
-                print("| Laporan | Test | Gagal | Error | Dilewati |")
-                print("|---|---|:---:|:---:|:---:|:---:|")
-                for f in berkas:
-                    root = ET.parse(f).getroot()
-                    s = root.find("testsuite")
-                    s = root if s is None else s
-                    print(f"| {f.split('/')[-2]} | {s.get('tests')} | "
-                          f"{s.get('failures')} | {s.get('errors')} | "
-                          f"{s.get('skipped')} |")
-            PY
+            python3 -c "import glob, xml.etree.ElementTree as ET; berkas = sorted(glob.glob('laporan/*/*.xml')); print('| Laporan | Test | Gagal | Error | Dilewati |'); print('|---|---|:---:|:---:|:---:|:---:|'); [print(f'| {f.split(\"/\")[-2]} | {ET.parse(f).getroot().find(\"testsuite\").get(\"tests\")} | {ET.parse(f).getroot().find(\"testsuite\").get(\"failures\")} | {ET.parse(f).getroot().find(\"testsuite\").get(\"errors\")} | {ET.parse(f).getroot().find(\"testsuite\").get(\"skipped\")} |') for f in berkas]"
           } >> "$GITHUB_STEP_SUMMARY"
-
- 
