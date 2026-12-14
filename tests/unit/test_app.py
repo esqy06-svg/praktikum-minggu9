@@ -1,3 +1,15 @@
+import fakeredis
+import pytest
+from app import app
+
+@pytest.fixture
+def client():
+    app.config["TESTING"] = True
+    app.config["REDIS_KLIEN"] = fakeredis.FakeRedis(server=fakeredis.FakeServer(), decode_responses=True)
+    with app.test_client() as c:
+        yield c
+    app.config["REDIS_KLIEN"] = None
+
 def test_health_mengembalikan_200(client):
     r = client.get("/health")
     assert r.status_code == 200

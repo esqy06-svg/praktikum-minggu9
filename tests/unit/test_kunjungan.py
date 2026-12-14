@@ -1,5 +1,15 @@
+
+import fakeredis
 import pytest
-from app import kunci_kunjungan
+from app import app, kunci_kunjungan
+
+@pytest.fixture
+def client():
+    app.config["TESTING"] = True
+    app.config["REDIS_KLIEN"] = fakeredis.FakeRedis(server=fakeredis.FakeServer(), decode_responses=True)
+    with app.test_client() as c:
+        yield c
+    app.config["REDIS_KLIEN"] = None
 
 @pytest.mark.parametrize("halaman", ["beranda", "produk-01", "a", "x" * 32])
 def test_kunci_untuk_nama_valid(halaman):
