@@ -52,8 +52,39 @@ jobs:
           path: laporan-test.xml
           retention-days: 7
 
-  image:
+  integration:
     needs: lint-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v7
+
+      - name: Siapkan Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Beri izin eksekusi ci.sh
+        run: chmod +x ci.sh
+
+      - name: Integration test dengan Redis
+        run: ./ci.sh integration
+
+      - name: Simpan laporan integration test
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: laporan-integrasi
+          path: laporan-integrasi.xml
+          retention-days: 7
+
+  image:
+    needs: [lint-test, integration]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -93,7 +124,7 @@ jobs:
           done
 
   ringkasan:
-    needs: [lint-test, image]
+    needs: [lint-test, integration, image]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -102,11 +133,12 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          pattern: laporan-test-*
+          pattern: laporan-*
           path: laporan
       - name: Tulis ringkasan pada halaman run
         env:
           HASIL_TEST: ${{ needs.lint-test.result }}
+          HASIL_INTEGRASI: ${{ needs.integration.result }}
           HASIL_IMAGE: ${{ needs.image.result }}
         run: |
           {
@@ -117,6 +149,7 @@ jobs:
             echo "Job | Hasil |"
             echo "|---|---|"
             echo "| lint-test | $HASIL_TEST |"
+            echo "| integration | $HASIL_INTEGRASI |"
             echo "| image | $HASIL_IMAGE |"
             echo ""
             python3 -c "import glob, xml.etree.ElementTree as ET; berkas = sorted(glob.glob('laporan/*/*.xml')); print('| Laporan | Test | Gagal | Error | Dilewati |'); print('|---|---|:---:|:---:|:---:|:---:|'); [print(f'| {f.split(\"/\")[-2]} | {ET.parse(f).getroot().find(\"testsuite\").get(\"tests\")} | {ET.parse(f).getroot().find(\"testsuite\").get(\"failures\")} | {ET.parse(f).getroot().find(\"testsuite\").get(\"errors\")} | {ET.parse(f).getroot().find(\"testsuite\").get(\"skipped\")} |') for f in berkas]"
