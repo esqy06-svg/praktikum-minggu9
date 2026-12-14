@@ -1,7 +1,7 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-m 'not integration' --strict-markers"
+addopts = "-m 'not integration'"
 markers = [
     "integration: test yang membutuhkan Redis sungguhan",
 ]
