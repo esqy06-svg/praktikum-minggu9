@@ -10,5 +10,6 @@ def redis_palsu():
 def client(redis_palsu):
     app.config["TESTING"] = True
     app.config["REDIS_KLIEN"] = redis_palsu
-    yield app.test_client()
+    with app.test_client() as c:
+        yield c
     app.config["REDIS_KLIEN"] = None
